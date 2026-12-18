@@ -1,0 +1,30 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where
+      options: [Engine / API, Modeller, Process monitor, Connectors, Documentation, Installation]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, what did you expect, and what happened?
+      description: Issues are public. Leave out passwords, keys and personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Diagram, logs or screenshots
+      description: "Logs: docker compose logs engine"

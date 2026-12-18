@@ -1,0 +1,15 @@
+name: Feature request
+description: Something you would like NeonFlow to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: If another BPMN engine does it, say which and how.
