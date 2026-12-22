@@ -49,7 +49,7 @@ The profile runs `connectors-check` automatically before the worker starts. It e
 
 ## Check readiness
 
-The 0.3.0 engine can answer `/health` with HTTP 200 while PostgreSQL is unavailable. The Compose probe requires both `status` and `vault` to be `ok`. Check `docker compose ps` and `curl -fsS http://localhost:3000/health`. A degraded report means the HTTP process is alive but storage needs attention. Compose gates dependent startup. It won't stop running services during a later outage.
+`/health` only says that the engine process is alive. `/ready` answers HTTP 503 when PostgreSQL does not answer, and the Compose probe uses it. Check `docker compose ps` and `curl -fsS http://localhost:3000/ready`. A 503 means the process is alive but storage needs attention. Compose gates dependent startup. It won't stop running services during a later outage. The engine of 0.3.0 and earlier has no `/ready`, so this Compose file needs 0.4.0 or later.
 
 ## Back up
 
@@ -115,10 +115,10 @@ Compare counts, workflow IDs, states and pending work against the backup record.
    ```sh
    docker compose -p "$target" up -d --wait
    docker compose -p "$target" ps
-   curl -fsS http://localhost:3000/health
+   curl -fsS http://localhost:3000/ready
    ```
 
-4. Confirm both health fields are `ok`, sign in and check the sample instances again. With connectors, check `docker compose -p "$target" logs --tail 50 connectors` for successful sign-in. Run a synthetic REST task against an approved test endpoint and verify its response and completion. Resolve unexpected pending work before reopening traffic.
+4. Confirm `/ready` answers, sign in and check the sample instances again. With connectors, check `docker compose -p "$target" logs --tail 50 connectors` for successful sign-in. Run a synthetic REST task against an approved test endpoint and verify its response and completion. Resolve unexpected pending work before reopening traffic.
 5. Record the new active project. Use `-p "$target"` or set `COMPOSE_PROJECT_NAME` in the target directory for future commands. If acceptance fails, stop the target with its profile, reconcile writes and external effects, then restart the retained original project from its directory with its original profile and versions. Never run both sets of workers against live destinations.
 
 ## Upgrade
