@@ -38,7 +38,13 @@ services:
       NEONFLOW_CORS_ORIGINS: ${NEONFLOW_CORS_ORIGINS:-}
       NEONFLOW_METRICS_ADDR: ${NEONFLOW_METRICS_ADDR:-}
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      # 0.3.0 has no /ready. Its flat /health report returns 200 even on a vault outage.
+      test:
+        - CMD-SHELL
+        - >-
+          report=$$(curl -fsS --max-time 4 http://localhost:3000/health) &&
+          printf '%s' "$$report" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"' &&
+          printf '%s' "$$report" | grep -Eq '"vault"[[:space:]]*:[[:space:]]*"ok"'
       interval: 10s
       timeout: 5s
       retries: 10
