@@ -23,7 +23,7 @@ services:
       retries: 10
 
   engine:
-    image: ghcr.io/baerry/neonflow-engine:${NEONFLOW_VERSION:-0.3.0}
+    image: ghcr.io/baerry/neonflow-engine:${NEONFLOW_VERSION:-0.4.0}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -51,7 +51,7 @@ services:
       start_period: 15s
 
   modeller:
-    image: ghcr.io/baerry/neonflow-modeller:${NEONFLOW_VERSION:-0.3.0}
+    image: ghcr.io/baerry/neonflow-modeller:${NEONFLOW_VERSION:-0.4.0}
     restart: unless-stopped
     depends_on:
       engine:
@@ -60,7 +60,7 @@ services:
       - "127.0.0.1:5174:80"
 
   monitor:
-    image: ghcr.io/baerry/neonflow-monitor:${NEONFLOW_VERSION:-0.3.0}
+    image: ghcr.io/baerry/neonflow-monitor:${NEONFLOW_VERSION:-0.4.0}
     restart: unless-stopped
     depends_on:
       engine:
@@ -69,7 +69,7 @@ services:
       - "127.0.0.1:5175:80"
 
   docs:
-    image: ghcr.io/baerry/neonflow-docs:${NEONFLOW_VERSION:-0.3.0}
+    image: ghcr.io/baerry/neonflow-docs:${NEONFLOW_VERSION:-0.4.0}
     restart: unless-stopped
     ports:
       - "127.0.0.1:4173:80"
@@ -77,7 +77,7 @@ services:
   # Compose expands required variables even for inactive profiles. Validate the
   # worker settings in a one-shot service selected only with connectors.
   connectors-check:
-    image: ghcr.io/baerry/neonflow-connectors:${NEONFLOW_VERSION:-0.3.0}
+    image: ghcr.io/baerry/neonflow-connectors:${NEONFLOW_VERSION:-0.4.0}
     profiles: ["connectors"]
     restart: "no"
     environment: &connector-credentials
@@ -96,7 +96,7 @@ services:
   # Optional: the worker of the connector templates (REST, email, Slack and more).
   #   docker compose --profile connectors up -d
   connectors:
-    image: ghcr.io/baerry/neonflow-connectors:${NEONFLOW_VERSION:-0.3.0}
+    image: ghcr.io/baerry/neonflow-connectors:${NEONFLOW_VERSION:-0.4.0}
     profiles: ["connectors"]
     restart: unless-stopped
     depends_on:
