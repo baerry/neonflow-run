@@ -38,11 +38,14 @@ The connector worker signs in to the engine like any user.
 
 1. In the monitor, open **Admin**, and make a user with the `operator` role.
 2. Put its name and password in `.env` as `NEONFLOW_CONNECTORS_USERNAME` and `NEONFLOW_CONNECTORS_PASSWORD`.
-3. Start it:
+3. Check the settings and start the worker.
 
    ```sh
+   docker compose --profile connectors run --rm --no-deps connectors-check
    docker compose --profile connectors up -d
    ```
+
+The profile runs `connectors-check` automatically before the worker starts. It exits once and names any missing or blank settings without printing their values. If startup fails, inspect `docker compose --profile connectors logs connectors-check`, correct `.env` and rerun `up`. The check verifies presence only. Confirm successful operator sign-in with `docker compose --profile connectors logs --tail 50 connectors`. The base stack needs no connector credentials.
 
 ## Check readiness
 
@@ -106,7 +109,7 @@ Compare counts, workflow IDs, states and pending work against the backup record.
 ### Cut over after verification
 
 1. Block traffic, pause external workers and isolate outbound effects. In the **original** installation with its original profile, run `docker compose stop`, then `docker compose up -d --wait postgres` and take a final backup. Stop the original project again. Retain its volume, configuration and images until acceptance. For migration, verify this final snapshot in a fresh project as above. For recovery to an earlier time, confirm the intended snapshot and reconcile later work before switching.
-2. On the **target**, confirm the recorded project name and profile. A base installation lists five services. With `COMPOSE_PROFILES=connectors` it must list six, including `connectors`. Check the worker and engine image tags match. Verify `NEONFLOW_CONNECTORS_USERNAME` and `NEONFLOW_CONNECTORS_PASSWORD` against the restored operator account. Restore the required `NEONFLOW_SECRET_*` mappings, values and `NEONFLOW_CONNECTORS_ALLOWED_HOSTS`. Keep real destinations isolated until it is safe to resume pending work.
+2. On the **target**, confirm the recorded project name and profile. A base installation lists five services. With `COMPOSE_PROFILES=connectors` expect seven entries, including `connectors` and the one-shot `connectors-check`. Run `docker compose -p "$target" run --rm --no-deps connectors-check` before cutover. After startup, six services stay running and the check exits with code zero. Check the worker and engine image tags match. Verify `NEONFLOW_CONNECTORS_USERNAME` and `NEONFLOW_CONNECTORS_PASSWORD` against the restored operator account. Restore the required `NEONFLOW_SECRET_*` mappings, values and `NEONFLOW_CONNECTORS_ALLOWED_HOSTS`. Keep real destinations isolated until it is safe to resume pending work.
 3. With the original services stopped, start the verified project. The default ports must be free.
 
    ```sh
