@@ -74,6 +74,25 @@ services:
     ports:
       - "127.0.0.1:4173:80"
 
+  # Compose expands required variables even for inactive profiles. Validate the
+  # worker settings in a one-shot service selected only with connectors.
+  connectors-check:
+    image: ghcr.io/baerry/neonflow-connectors:${NEONFLOW_VERSION:-0.3.0}
+    profiles: ["connectors"]
+    restart: "no"
+    environment: &connector-credentials
+      NEONFLOW_USERNAME: ${NEONFLOW_CONNECTORS_USERNAME:-}
+      NEONFLOW_PASSWORD: ${NEONFLOW_CONNECTORS_PASSWORD:-}
+    command:
+      - node
+      - -e
+      - |
+        const missing = ['USERNAME', 'PASSWORD'].filter(key => !process.env['NEONFLOW_' + key]?.trim());
+        if (missing.length) {
+          console.error('Set ' + missing.map(key => 'NEONFLOW_CONNECTORS_' + key).join(' and ') + ' in .env before starting connectors.');
+          process.exit(1);
+        }
+
   # Optional: the worker of the connector templates (REST, email, Slack and more).
   #   docker compose --profile connectors up -d
   connectors:
@@ -83,10 +102,11 @@ services:
     depends_on:
       engine:
         condition: service_healthy
+      connectors-check:
+        condition: service_completed_successfully
     environment:
+      <<: *connector-credentials
       NEONFLOW_URL: http://engine:3000
-      NEONFLOW_USERNAME: ${NEONFLOW_CONNECTORS_USERNAME:-}
-      NEONFLOW_PASSWORD: ${NEONFLOW_CONNECTORS_PASSWORD:-}
       NEONFLOW_CONNECTORS_ALLOWED_HOSTS: ${NEONFLOW_CONNECTORS_ALLOWED_HOSTS:-}
       # A secret that a diagram names as {{secrets.NAME}} is the variable
       # NEONFLOW_SECRET_NAME. Add one line for each, and its value in .env:
