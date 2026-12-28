@@ -28,9 +28,15 @@ You need Docker with Compose.
    docker compose up -d
    ```
 
-4. Open the monitor at http://localhost:5175, keep the engine address `http://localhost:3000` and sign in as `admin` with the password from `.env`.
+4. Open the monitor at http://localhost:5175, keep the engine address it proposes and sign in as `admin` with the password from `.env`.
 
 To try it: draw a process in the modeller, deploy it, then start it from the monitor.
+
+## Signing in
+
+In releases after 0.4.0 the monitor and the modeller reach the engine at their own `/api`, and keep a sign-in to it in a cookie that scripts cannot read. No token is written to the browser's storage, and you sign in once after the upgrade.
+
+The cookie is used over HTTPS, and over plain HTTP only at `localhost`, `127.0.0.1` and `[::1]`; elsewhere the sign-in lasts until the tab is reloaded. A proxy that you put in front of an app must pass on the `Host` and `Origin` headers as the browser sent them.
 
 ## Connectors
 
