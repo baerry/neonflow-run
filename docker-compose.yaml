@@ -40,6 +40,8 @@ services:
       # Settings of releases after 0.4.0, which 0.4.0 does not read. A name with no value is passed on
       # only when it is set in .env (or the shell), so that the engine keeps its own default.
       NEONFLOW_API_KEY_DEFAULT_DAYS:
+      NEONFLOW_AUDIT_RETENTION_DAYS:
+      NEONFLOW_AUDIT_VARIABLE_VALUES:
       NEONFLOW_DB_CONNECT_WAIT_SECS:
       NEONFLOW_EXPRESSION_TIME_LIMIT_MS:
       NEONFLOW_INSTANCE_RETENTION_DAYS:
