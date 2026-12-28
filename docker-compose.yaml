@@ -37,6 +37,13 @@ services:
       NEONFLOW_ADMIN_PASSWORD: ${NEONFLOW_ADMIN_PASSWORD:?set NEONFLOW_ADMIN_PASSWORD in .env}
       NEONFLOW_CORS_ORIGINS: ${NEONFLOW_CORS_ORIGINS:-}
       NEONFLOW_METRICS_ADDR: ${NEONFLOW_METRICS_ADDR:-}
+      # Settings of releases after 0.4.0, which 0.4.0 does not read. A name with no value is passed on
+      # only when it is set in .env (or the shell), so that the engine keeps its own default.
+      NEONFLOW_API_KEY_DEFAULT_DAYS:
+      NEONFLOW_DB_CONNECT_WAIT_SECS:
+      NEONFLOW_EXPRESSION_TIME_LIMIT_MS:
+      NEONFLOW_INSTANCE_RETENTION_DAYS:
+      NEONFLOW_REQUEST_TIMEOUT_SECS:
     healthcheck:
       # /ready answers 503 when the database does not answer; /health only says the process is alive.
       # Engines before 0.4.0 have no /ready, so do not set NEONFLOW_VERSION lower than 0.4.0 with this file.
@@ -95,6 +102,9 @@ services:
     image: ghcr.io/baerry/neonflow-connectors:${NEONFLOW_VERSION:-0.4.0}
     profiles: ["connectors"]
     restart: unless-stopped
+    # The worker finishes the jobs it has when it is stopped, for up to 20 seconds, and newer releases
+    # then give the unfinished ones back to the engine. Docker's default is 10 seconds.
+    stop_grace_period: 30s
     depends_on:
       engine:
         condition: service_healthy
