@@ -143,7 +143,7 @@ Select the active project and the same profile used at startup. For a worker ins
 docker compose stop
 ```
 
-The data stays in the project volume. Removing the volume deletes the database.
+The data stays in the project volume. Removing the volume deletes the database. Stopping can take up to 30 seconds with the connectors: the worker is given that long to finish the jobs it has.
 
 ## Report a problem or ask for something
 
